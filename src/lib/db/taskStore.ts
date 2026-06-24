@@ -4,10 +4,8 @@ import { generateId, nowISO, todayISO } from '@/lib/utils/date'
 
 export const taskStore = {
   async getAll(): Promise<Task[]> {
-    const tasks = await db.tasks
-      .where('isArchived')
-      .equals(false)
-      .toArray()
+    const all = await db.tasks.toArray()
+    const tasks = all.filter((t) => !t.isArchived)
     tasks.sort((a, b) => (a.order ?? new Date(a.createdAt).getTime()) - (b.order ?? new Date(b.createdAt).getTime()))
     return tasks
   },
