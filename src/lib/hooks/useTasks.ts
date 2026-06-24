@@ -13,6 +13,7 @@ export function useTasks(date?: string) {
   const load = useCallback(async () => {
     setLoading(true)
     const data = await taskStore.getByDate(day)
+    console.log('[useTasks] loaded', data.length, 'tasks for', day, data)
     setTasks(data)
     setLoading(false)
   }, [day])

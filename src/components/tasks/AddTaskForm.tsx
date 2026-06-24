@@ -21,19 +21,24 @@ export function AddTaskForm({ onAdd, maxReached, selectedDate }: AddTaskFormProp
   const [date, setDate] = useState(selectedDate ?? todayISO())
   const [note, setNote] = useState('')
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
     if (!title.trim()) return
 
-    onAdd({
-      title: title.trim(),
-      date,
-      time: time || undefined,
-      isDone: false,
-      isArchived: false,
-      priority,
-      note: note.trim() || undefined,
-    })
+    try {
+      await onAdd({
+        title: title.trim(),
+        date,
+        time: time || undefined,
+        isDone: false,
+        isArchived: false,
+        priority,
+        note: note.trim() || undefined,
+      })
+    } catch (err) {
+      console.error('Ошибка при добавлении задачи:', err)
+      return
+    }
 
     setTitle('')
     setTime('')

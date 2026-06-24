@@ -4,16 +4,22 @@ import { generateId, nowISO, todayISO } from '@/lib/utils/date'
 
 export const taskStore = {
   async getAll(): Promise<Task[]> {
-    return db.tasks
+    const tasks = await db.tasks
       .where('isArchived')
-      .equals(0)
-      .sortBy('order')
+      .equals(false)
+      .toArray()
+    tasks.sort((a, b) => (a.order ?? new Date(a.createdAt).getTime()) - (b.order ?? new Date(b.createdAt).getTime()))
+    return tasks
   },
 
   async getByDate(date: string): Promise<Task[]> {
-    return db.tasks
-      .where({ date, isArchived: 0 })
-      .sortBy('order')
+    const tasks = await db.tasks
+      .where('date')
+      .equals(date)
+      .filter((t) => !t.isArchived)
+      .toArray()
+    tasks.sort((a, b) => (a.order ?? new Date(a.createdAt).getTime()) - (b.order ?? new Date(b.createdAt).getTime()))
+    return tasks
   },
 
   async getById(id: string): Promise<Task | undefined> {
@@ -22,7 +28,9 @@ export const taskStore = {
 
   async getMaxOrder(date: string): Promise<number> {
     const tasks = await db.tasks
-      .where({ date, isArchived: 0 })
+      .where('date')
+      .equals(date)
+      .filter((t) => !t.isArchived)
       .toArray()
     if (tasks.length === 0) return 0
     return Math.max(...tasks.map((t) => t.order), 0)
@@ -73,8 +81,11 @@ export const taskStore = {
 
   async getTodayCount(): Promise<number> {
     const today = todayISO()
-    return db.tasks
-      .where({ date: today, isArchived: 0 })
-      .count()
+    const tasks = await db.tasks
+      .where('date')
+      .equals(today)
+      .filter((t) => !t.isArchived)
+      .toArray()
+    return tasks.length
   },
 }

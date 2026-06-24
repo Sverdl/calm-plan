@@ -39,12 +39,13 @@ class PushService {
 
     try {
       const registration = await navigator.serviceWorker.ready
-      registration.showNotification(title, {
+      const notifOptions: any = {
         body,
         icon: '/icons/icon-192x192.png',
         badge: '/icons/icon-192x192.png',
         vibrate: [200, 100, 200],
-      })
+      }
+      registration.showNotification(title, notifOptions)
     } catch {
       // ignore
     }
